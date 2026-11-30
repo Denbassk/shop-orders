@@ -109,6 +109,16 @@ html.dark {
 }
 
 @layer components {
+  /* Ползунок (минимальный заказ): стеклянная дорожка, бегунок цвета акцента */
+  .gd-range { -webkit-appearance: none; appearance: none; height: 10px; border-radius: 999px;
+    background: linear-gradient(90deg, rgb(var(--gd-accent-rgb) / 55%), rgb(var(--gd-accent-rgb) / 18%));
+    border: 1px solid var(--gd-line); outline: none; }
+  .gd-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--gd-accent); border: 3px solid rgb(255 255 255 / 85%); box-shadow: 0 4px 14px rgb(0 0 0 / 22%); cursor: grab; }
+  .gd-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--gd-accent);
+    border: 3px solid rgb(255 255 255 / 85%); box-shadow: 0 4px 14px rgb(0 0 0 / 22%); cursor: grab; }
+  .gd-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--gd-focus); outline-offset: 2px; }
+
 .gd-rail-shell {
   border-color: var(--gd-rim);
   background: linear-gradient(165deg, var(--gd-gloss), transparent 32% 73%, var(--gd-gloss)), var(--gd-rail);

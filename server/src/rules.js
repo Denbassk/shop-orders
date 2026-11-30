@@ -162,6 +162,32 @@ function withLeadOverrides(directions, overrides, at) {
   return out;
 }
 
+// --- Тимчасова мінімалка (пульт, 30.11.2026: у Роми менший асортимент після обстрілу) ---
+// settings.min_order_override = { <dir>: { value: грн у цінах постачальника (0 = без мінімалки), from, to ('' = без кінця), at } }.
+// Продавець бачить value × markup. directions.cfg не змінюється; після `to` запис ігнорується сам.
+const MIN_ORDER_MAX = 100000;
+const isMinValue = (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= MIN_ORDER_MAX;
+
+function minOrderOverrideState(ov, today) {
+  if (!ov || !isMinValue(ov.value) || !isDay(ov.from) || (ov.to && (!isDay(ov.to) || ov.to < ov.from))) return 'bad';
+  if (ov.to && today > ov.to) return 'expired';
+  return today >= ov.from ? 'active' : 'scheduled';
+}
+
+function withMinOrderOverrides(directions, overrides, at) {
+  if (!overrides || typeof overrides !== 'object') return directions;
+  const today = kyivNow(at).day;
+  let out = directions;
+  Object.keys(overrides).forEach((k) => {
+    const cfg = directions[k], ov = overrides[k], st = minOrderOverrideState(ov, today);
+    if (!cfg || st === 'bad' || st === 'expired') return;
+    if (out === directions) out = { ...directions };
+    out[k] = { ...cfg, minOrderOverride: { value: ov.value, from: ov.from, to: ov.to || '', active: st === 'active', at: ov.at || '' } };
+    if (st === 'active') out[k].minOrderTemp = ov.value;
+  });
+  return out;
+}
+
 const DOW_SHORT = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const DOW_FULL = ['неділя', 'понеділок', 'вівторок', 'середа', 'четвер', 'пʼятниця', 'субота'];
 
@@ -255,6 +281,12 @@ function dmyToDay(s) {
 // Мінімальне замовлення з урахуванням запланованої зміни: minOrderChanges [{from:'ДД.ММ.РРРР', value}].
 // Діє з 00:00 цієї дати за Києвом; береться найновіша зі змін, що вже настали.
 function minOrderOf(cfg, at) {
+  if (cfg.minOrderTemp != null) return cfg.minOrderTemp;          // тимчасова мінімалка з пульту (settings.min_order_override)
+  return baseMinOrderOf(cfg, at);
+}
+
+// Мінімалка як прописано в directions.cfg (minOrder + minOrderChanges), без тимчасової з пульту
+function baseMinOrderOf(cfg, at) {
   let v = cfg.minOrder;
   if (cfg.minOrderChanges && cfg.minOrderChanges.length) {
     const today = kyivNow(at).day;
@@ -337,6 +369,7 @@ module.exports = {
   lateAllowed, lateStatus, lateLeftMin, deadlinePassed, windowOpen,
   isHM, isDay, dayDiff, deadlineOverrideState, withDeadlineOverrides, baseDeadlineOf,
   LEAD_MAX, isLead, leadOverrideState, withLeadOverrides, deliveryOf,
+  MIN_ORDER_MAX, isMinValue, minOrderOverrideState, withMinOrderOverrides, baseMinOrderOf,
   parseDays, todayDow, storeDays, dayAllowed, dayNamesOf, dayOffText,
   dmyToDay, minOrderOf,
   shortenAddress, addrKey, canonKey, statusKey,

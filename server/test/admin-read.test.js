@@ -40,7 +40,7 @@ test('today: лічильники, waiting, minLeft, дата/час/день; �
   assert.deepEqual(r.dirs.map((d) => d.key), ['bread', 'veg']);
   assert.deepEqual(r.dirs[0], { key: 'bread', title: 'Хліб', color: '#a52', deadline: '16:00', baseDeadline: '16:00', deadlineOverride: null,
     closed: false, openedAll: false, enabled: true, total: 2, ordered: 1, waiting: ['Бучми, 32'],
-    all: 2, offDay: 0, byDays: false, noDayToday: false, reportAt: '', minLeft: 330 });
+    all: 2, offDay: 0, byDays: false, noDayToday: false, reportAt: '', minLeft: 330, minOrder: 0, minOrderBase: 0, markup: 1 });
   const v = r.dirs[1];
   assert.deepEqual([v.all, v.offDay, v.total, v.ordered, v.waiting, v.byDays, v.minLeft], [3, 1, 2, 1, ['Героїв Праці, 7'], true, 450]);
 });

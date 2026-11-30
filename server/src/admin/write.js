@@ -158,6 +158,52 @@ async function admRevertLead(payload, env) {
   return { ok: true, reverted: had, dir, title: cfg.title };
 }
 
+// Тимчасова мінімалка (settings.min_order_override, див. rules.withMinOrderOverrides). payload: { dir, value (грн, ціни
+// постачальника, 0 = без мінімалки), from? (сьогодні), to? ('' = без кінця) }. directions.cfg не змінюється.
+function liveMinOrders(cur, today) {
+  const out = {};
+  Object.keys(cur && typeof cur === 'object' ? cur : {}).forEach((k) => {
+    const st = R.minOrderOverrideState(cur[k], today);
+    if (st === 'active' || st === 'scheduled') out[k] = cur[k];
+  });
+  return out;
+}
+
+async function admSetMinOrder(payload, env) {
+  const dir = String(payload.dir || '');
+  const cfg = cfgOf(dir);
+  const today = dayOf(env);
+  const raw = payload.value;
+  const value = Math.round(Number(raw) * 100) / 100;
+  if (raw === '' || raw == null || !R.isMinValue(value)) throw new Error('Мінімалка - від 0 до ' + R.MIN_ORDER_MAX + ' грн');
+  let from = payload.from ? String(payload.from) : today;
+  const to = payload.to ? String(payload.to) : '';
+  if (!R.isDay(from) || (to && !R.isDay(to))) throw new Error('Невірна дата');
+  if (to && to < from) throw new Error('Дата «по» раніше дати «з»');
+  if (to && to < today) throw new Error('Цей період уже минув');
+  if (from < today) from = today;
+  const eff = (await env.data.directions())[dir] || cfg;
+  const base = R.baseMinOrderOf(eff, env.at) || 0;
+  const v = liveMinOrders(await env.adm.getSetting('min_order_override'), today);
+  v[dir] = { value, from, to, at: new Date(env.at).toISOString() };
+  await env.adm.setSetting('min_order_override', v);
+  await logSafe(env, 'Тимчасово змінено мінімалку', cfg.title + ': ' + value + ' грн замість ' + base + ', з ' + ruDay(from) + (to ? ' по ' + ruDay(to) : ' без кінця'));
+  return { ok: true, dir, title: cfg.title, value, base, from, to, active: from <= today, markup: cfg.markup || 1 };
+}
+
+async function admRevertMinOrder(payload, env) {
+  const dir = String(payload.dir || '');
+  const cfg = cfgOf(dir);
+  const v = liveMinOrders(await env.adm.getSetting('min_order_override'), dayOf(env));
+  const had = !!v[dir];
+  delete v[dir];
+  await env.adm.setSetting('min_order_override', v);
+  const eff = (await env.data.directions())[dir] || cfg;
+  const base = R.baseMinOrderOf(eff, env.at) || 0;
+  if (had) await logSafe(env, 'Повернуто мінімалку', cfg.title + ': ' + base + ' грн');
+  return { ok: true, reverted: had, dir, title: cfg.title, base };
+}
+
 // Увімкнути/вимкнути напрямок ЦІЛКОМ - зникає з меню всіх продавців. Існуючі замовлення і звіти не чіпає.
 async function admSetDirEnabled(payload, env) {
   const dir = String(payload.dir || '');
@@ -235,4 +281,4 @@ async function admBatch(payload, call) {
   return Promise.all(calls.map((c) => ((!c || !ADM_BATCH_OK[c.a]) ? { ok: false, error: 'not allowed' } : call(c.a, c.p || {}))));
 }
 
-module.exports = { STORE_NOT_FOUND, cfgOf, logSafe, admCancelOrder, admOpenStore, admOpenAll, admCloseAll, admSetDeadline, admRevertDeadline, admSetLead, admRevertLead, admSetDirEnabled, admEditOrder, admBatch };
+module.exports = { STORE_NOT_FOUND, cfgOf, logSafe, admCancelOrder, admOpenStore, admOpenAll, admCloseAll, admSetDeadline, admRevertDeadline, admSetLead, admRevertLead, admSetMinOrder, admRevertMinOrder, admSetDirEnabled, admEditOrder, admBatch };

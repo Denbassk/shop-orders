@@ -270,6 +270,6 @@ test('сайт продавця: автооновлення (refresh) підхо
 // ---------- пульт: меню напрямка -> «Время приёма» ----------
 test('пульт: екран «Время и доставка», дії setDeadline/revertDeadline та позначка тимчасового дедлайну на «Сегодня»', () => {
   const html = require('../scripts/build-admin').build();
-  for (const s of ['Время и доставка', 'Временный дедлайн приёма', 'setDeadline', 'revertDeadline', 'setLead', 'revertLead']) assert.ok(html.includes(s), s);
+  for (const s of ['Условия приёма', 'setMinOrder', 'revertMinOrder', 'Временный дедлайн приёма', 'setDeadline', 'revertDeadline', 'setLead', 'revertLead']) assert.ok(html.includes(s), s);
   assert.ok(!html.includes('google.script'));
 });

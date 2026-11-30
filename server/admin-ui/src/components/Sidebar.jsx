@@ -22,7 +22,7 @@ export const NAV_ITEMS = [
   { id: 'today', label: 'Сегодня', icon: LayoutDashboard, section: 'Оперативка' },
   { id: 'incoming', label: 'Приходы BigQuery', icon: ArrowDownToLine, section: 'Оперативка' },
   { id: 'assort', label: 'Ассортимент и цены', icon: Package, section: 'Оперативка' },
-  { id: 'deadline', label: 'Время и доставка', icon: Clock, section: 'Оперативка' },
+  { id: 'deadline', label: 'Условия приёма', icon: Clock, section: 'Оперативка' },
   { id: 'schedule', label: 'График точек', icon: CalendarDays, section: 'Справочники' },
   { id: 'stores', label: 'Магазины', icon: Store, section: 'Справочники' },
   { id: 'writeoffs', label: 'Списания ВК', icon: Trash2, section: 'Контроль' },

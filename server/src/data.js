@@ -43,7 +43,7 @@ function createData(sb, { now = Date.now } = {}) {
   const directions = async () => {
     const [base, s] = await Promise.all([directionsBase(), settings()]);
     const at = new Date(now());
-    return R.withLeadOverrides(R.withDeadlineOverrides(base, s.deadline_override, at), s.lead_override, at);
+    return R.withMinOrderOverrides(R.withLeadOverrides(R.withDeadlineOverrides(base, s.deadline_override, at), s.lead_override, at), s.min_order_override, at);
   };
 
   const productsMemo = {};

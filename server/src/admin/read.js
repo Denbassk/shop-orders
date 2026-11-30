@@ -74,6 +74,9 @@ async function admToday(env) {
     });
     // тимчасовий строк доставки (пульт «Время приёма»): поля лише коли запис є
     if (cfg.leadOverride) Object.assign(dirs[dirs.length - 1], { leadOverride: cfg.leadOverride, delivery: R.deliveryOf(cfg, env.at) });
+    // мінімалка (у цінах постачальника) і націнка - для картки «Минимальный заказ»; запис тимчасової - лише коли є
+    Object.assign(dirs[dirs.length - 1], { minOrder: R.minOrderOf(cfg, env.at) || 0, minOrderBase: R.baseMinOrderOf(cfg, env.at) || 0, markup: cfg.markup || 1 });
+    if (cfg.minOrderOverride) dirs[dirs.length - 1].minOrderOverride = cfg.minOrderOverride;
   }
   return { today: n.dmy, day: n.day, time: pad(n.hh) + ':' + pad(n.mm), dow: DAY_RU_FULL[n.dow], dirs, incoming: incomingBanner(settings) };
 }
