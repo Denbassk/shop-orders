@@ -1,37 +1,25 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { KeyRound, ShieldCheck, Check, ArrowRight, Loader2, Sun, Moon, Lock } from 'lucide-react';
 
-function getOrbitOffsets(len) {
-  if (len === 6) {
-    const r = 64;
-    return Array.from({ length: 6 }, (_, i) => {
-      const a = (i * 60 - 90) * (Math.PI / 180);
-      return { x: Math.round(Math.cos(a) * r), y: Math.round(Math.sin(a) * r) };
-    });
-  }
-  return [
-    { x: 0, y: -56 },
-    { x: 56, y: 0 },
-    { x: 0, y: 56 },
-    { x: -56, y: 0 },
-  ];
-}
+const PIN_LENGTH = 4;
 
-function getRowOffsets(len) {
-  const step = len === 6 ? 54 : 68;
-  const start = -((len - 1) * step) / 2;
-  return Array.from({ length: len }, (_, i) => ({
-    x: Math.round(start + i * step),
-    y: 0,
-  }));
-}
+const ROW_OFFSETS = [
+  { x: -102, y: 0 },
+  { x: -34, y: 0 },
+  { x: 34, y: 0 },
+  { x: 102, y: 0 },
+];
+
+const ORBIT_OFFSETS = [
+  { x: 0, y: -56 },
+  { x: 56, y: 0 },
+  { x: 0, y: 56 },
+  { x: -56, y: 0 },
+];
 
 function translateAuthError(rawError) {
   const msg = String(rawError || '').trim();
   if (!msg) return 'Неверный PIN-код';
-  if (/забагато спроб|слишком много попыток/i.test(msg)) {
-    return 'Слишком много попыток. Попробуйте через час.';
-  }
   if (/невірний pin|неверный pin/i.test(msg)) {
     return 'Неверный PIN-код';
   }
@@ -52,45 +40,23 @@ export default function PinLoginGate({
   onSubmitPin,
   onComplete,
 }) {
-  const [pinLength, setPinLength] = useState(() => {
-    try {
-      const saved = Number(localStorage.getItem('pult_pin_len'));
-      return saved === 6 ? 6 : 4;
-    } catch {
-      return 4;
-    }
-  });
-
-  const [digits, setDigits] = useState(() => Array(pinLength).fill(''));
+  const [digits, setDigits] = useState(() => Array(PIN_LENGTH).fill(''));
   const [activeIndex, setActiveIndex] = useState(0);
   // 'idle' | 'orbit' | 'collapse' | 'success' | 'error'
   const [phase, setPhase] = useState('idle');
   const [errorText, setErrorText] = useState('');
   const inputRefs = useRef([]);
-
-  const rowOffsets = useMemo(() => getRowOffsets(pinLength), [pinLength]);
-  const orbitOffsets = useMemo(() => getOrbitOffsets(pinLength), [pinLength]);
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     if (phase === 'idle') {
       inputRefs.current[activeIndex]?.focus();
     }
-  }, [activeIndex, phase, pinLength]);
-
-  const changePinLength = (nextLen) => {
-    if (phase !== 'idle' || nextLen === pinLength) return;
-    setPinLength(nextLen);
-    setDigits(Array(nextLen).fill(''));
-    setActiveIndex(0);
-    setErrorText('');
-    try {
-      localStorage.setItem('pult_pin_len', String(nextLen));
-    } catch {
-      // ignore
-    }
-  };
+  }, [activeIndex, phase]);
 
   const runVerification = async (pinCode) => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setErrorText('');
     setPhase('orbit');
 
@@ -106,6 +72,7 @@ export default function PinLoginGate({
       setTimeout(() => {
         setPhase('success');
         setTimeout(() => {
+          submittingRef.current = false;
           onComplete?.();
         }, 900);
       }, 300);
@@ -113,8 +80,9 @@ export default function PinLoginGate({
       setPhase('error');
       setErrorText(translateAuthError(result && result.error));
       setTimeout(() => {
-        setDigits(Array(pinLength).fill(''));
+        setDigits(Array(PIN_LENGTH).fill(''));
         setActiveIndex(0);
+        submittingRef.current = false;
         setPhase('idle');
       }, 550);
     }
@@ -125,40 +93,28 @@ export default function PinLoginGate({
     const clean = String(raw || '').replace(/\D/g, '');
     if (!clean) return;
 
-    if (clean.length === 6 && pinLength === 4) {
-      const arr6 = clean.split('');
-      setPinLength(6);
-      setDigits(arr6);
-      setActiveIndex(5);
-      try {
-        localStorage.setItem('pult_pin_len', '6');
-      } catch {
-        // ignore
-      }
-      runVerification(clean);
+    const currentDigit = digits[idx];
+
+    // Вставка 4 цифр целиком из буфера
+    if (clean.length >= PIN_LENGTH && !currentDigit) {
+      const next = clean.slice(0, PIN_LENGTH).split('');
+      setDigits(next);
+      setActiveIndex(PIN_LENGTH - 1);
+      runVerification(next.join(''));
       return;
     }
+
+    // Берём только новую введённую цифру, не затирая соседние ячейки
+    const newChar =
+      currentDigit && clean.length === 2 && clean.startsWith(currentDigit)
+        ? clean[1]
+        : clean.slice(-1);
 
     const next = [...digits];
-    if (clean.length > 1) {
-      clean
-        .slice(0, pinLength)
-        .split('')
-        .forEach((ch, i) => {
-          next[i] = ch;
-        });
-      setDigits(next);
-      setActiveIndex(Math.min(clean.length, pinLength - 1));
-      if (next.every(Boolean)) {
-        runVerification(next.join(''));
-      }
-      return;
-    }
-
-    next[idx] = clean[0];
+    next[idx] = newChar;
     setDigits(next);
 
-    if (idx < pinLength - 1) {
+    if (idx < PIN_LENGTH - 1) {
       setActiveIndex(idx + 1);
     } else if (next.every(Boolean)) {
       runVerification(next.join(''));
@@ -180,9 +136,10 @@ export default function PinLoginGate({
       }
     } else if (e.key === 'ArrowLeft' && idx > 0) {
       setActiveIndex(idx - 1);
-    } else if (e.key === 'ArrowRight' && idx < pinLength - 1) {
+    } else if (e.key === 'ArrowRight' && idx < PIN_LENGTH - 1) {
       setActiveIndex(idx + 1);
     } else if (e.key === 'Enter' && digits.every(Boolean)) {
+      e.preventDefault();
       runVerification(digits.join(''));
     }
   };
@@ -195,7 +152,6 @@ export default function PinLoginGate({
       className="min-h-screen w-full flex items-center justify-center p-4 select-none"
       style={{ background: 'var(--gd-bg)' }}
     >
-      {/* Стеклянная карточка на однотонном фоне */}
       <div className="gd-pin-glass-card relative w-full max-w-[410px] rounded-[24px] px-7 py-8">
         {/* Логотип + верхняя стеклянная капсула Ключ -> Щит */}
         <div className="flex flex-col items-center text-center">
@@ -250,17 +206,16 @@ export default function PinLoginGate({
           <p className="mt-1.5 text-xs text-gd-muted leading-relaxed">
             {phase === 'success'
               ? 'PIN-код принят. Открываем сводку смены…'
-              : `Введите ${pinLength}-значный PIN-код администратора для входа`}
+              : 'Введите 4-значный PIN-код администратора для входа'}
           </p>
         </div>
 
-        {/* Сцена анимации 4/6 стеклянных ячеек PIN */}
+        {/* Сцена анимации 4 стеклянных ячеек PIN */}
         <div
           className={`relative my-5 flex h-[162px] items-center justify-center ${
             phase === 'error' ? 'gd-pin-shake' : ''
           }`}
         >
-          {/* Расходящаяся волна подтверждения при успехе */}
           {phase === 'success' && (
             <div
               className="gd-pin-pulse pointer-events-none absolute h-16 w-16 rounded-[17px] border-2"
@@ -271,21 +226,19 @@ export default function PinLoginGate({
             />
           )}
 
-          {/* Вращающаяся орбита при проверке */}
           <div
             className={`relative flex items-center justify-center ${
               phase === 'orbit' ? 'gd-pin-orbit' : ''
             }`}
           >
             {digits.map((digit, idx) => {
-              let offset = rowOffsets[idx] || { x: 0, y: 0 };
-              if (phase === 'orbit') offset = orbitOffsets[idx] || { x: 0, y: 0 };
+              let offset = ROW_OFFSETS[idx];
+              if (phase === 'orbit') offset = ORBIT_OFFSETS[idx];
               if (phase === 'collapse' || phase === 'success') {
                 offset = { x: 0, y: 0 };
               }
 
               const isFocused = phase === 'idle' && activeIndex === idx;
-              const tileSize = pinLength === 6 ? 'h-12 w-11' : 'h-14 w-14';
 
               const stateClass =
                 phase === 'success'
@@ -298,7 +251,7 @@ export default function PinLoginGate({
 
               return (
                 <div
-                  key={`${pinLength}-${idx}`}
+                  key={idx}
                   style={{
                     transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
                   }}
@@ -311,16 +264,17 @@ export default function PinLoginGate({
                         inputRefs.current[idx]?.focus();
                       }
                     }}
-                    className={`gd-pin-glass-tile ${stateClass} relative flex ${tileSize} cursor-pointer items-center justify-center rounded-[17px]`}
+                    className={`gd-pin-glass-tile ${stateClass} relative flex h-14 w-14 cursor-pointer items-center justify-center rounded-[17px]`}
                   >
                     <input
                       ref={(el) => {
                         inputRefs.current[idx] = el;
                       }}
-                      type="password"
+                      type="text"
                       inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={6}
+                      autoComplete="off"
+                      name={`pin-cell-${idx}`}
+                      maxLength={PIN_LENGTH}
                       value={digit}
                       disabled={phase !== 'idle'}
                       onFocus={() => setActiveIndex(idx)}
@@ -361,31 +315,14 @@ export default function PinLoginGate({
           </div>
         </div>
 
-        {/* Ошибка или выбор длины PIN (4 / 6 цифр) */}
-        <div className="min-h-[26px] mb-4 flex items-center justify-center text-center">
-          {errorText ? (
+        {/* Сообщение об ошибке */}
+        <div className="min-h-[22px] mb-4 flex items-center justify-center text-center">
+          {errorText && (
             <span className="text-xs font-bold text-gd-danger">{errorText}</span>
-          ) : (
-            <div className="inline-flex items-center gap-1.5 text-[11px] text-gd-muted">
-              <span>Длина кода:</span>
-              {[4, 6].map((len) => (
-                <button
-                  key={len}
-                  type="button"
-                  disabled={phase !== 'idle'}
-                  onClick={() => changePinLength(len)}
-                  className={`gd-pin-pill px-2.5 py-0.5 rounded-full font-semibold ${
-                    pinLength === len ? 'gd-pin-pill-active' : ''
-                  }`}
-                >
-                  {len} цифры
-                </button>
-              ))}
-            </div>
           )}
         </div>
 
-        {/* Кнопка входа со сменой состояния */}
+        {/* Кнопка входа */}
         <button
           type="button"
           disabled={isBusy || phase === 'success' || !isReady}

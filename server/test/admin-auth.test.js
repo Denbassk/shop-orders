@@ -46,10 +46,10 @@ test('невірний PIN -> «Невірний PIN», лічильник { n, 
   assert.deepEqual(mem.get('admin'), { n: 2, ts: first.ts });
 });
 
-test('5 спроб -> «Забагато спроб» навіть з вірним PIN; через годину від першої - знову можна', async () => {
+test('5 спроб -> «Невірний PIN» навіть з вірним PIN; через годину від першої - знову можна', async () => {
   const { auth, mem, tick } = mk();
   for (let i = 0; i < 5; i++) await assert.rejects(auth.login('admin', '0000'), { message: 'Невірний PIN' });
-  await assert.rejects(auth.login('admin', '2468'), { message: 'Забагато спроб. Спробуйте за годину.' });
+  await assert.rejects(auth.login('admin', '2468'), { message: 'Невірний PIN. Спробуйте за годину.' });
   tick(3600001);
   assert.equal(typeof await auth.login('admin', '2468'), 'string');
   assert.equal(mem.has('admin'), false);

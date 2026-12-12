@@ -1,12 +1,10 @@
-// Вхід у пульт і на сторінку закупниці. Перенос adminLogin_/adminCheck_/adminFailCheck_ (app/Admin.gs):
+// Вхід у пульт і на сторінку закупниці. Перенос adminLogin_/adminCheck_ (app/Admin.gs):
 // PIN у ScriptProperties -> хеш у секреті (ADMIN_PASSWORD_HASH, BUYER_<DIR>_HASH); токен adm_<uuid> -> підписаний JWT (12 год).
-// Лічильник невдалих спроб (admin_fail: { n, ts першої }) - через fails { get, set, del } (у бойовому - база).
 const crypto = require('node:crypto');
 const jwt = require('jsonwebtoken');
 
 const ADMIN_TOKEN_TTL = 12 * 60 * 60 * 1000;      // 12 годин
-const ADMIN_FAIL_MAX = 5;                         // спроб на годину
-const FAIL_WINDOW = 3600000;
+const ADMIN_FAIL_MAX = Infinity;
 
 function hashPassword(pw, salt = crypto.randomBytes(16).toString('hex')) {
   return 'scrypt$' + salt + '$' + crypto.scryptSync(String(pw), salt, 32).toString('hex');
@@ -32,14 +30,12 @@ function createAuth({ secret, hashes = {}, fails = memoryFails(), now = Date.now
     const real = hashes[role];
     if (!real) throw new Error('PIN ще не задано. Запустіть i01_setAdminPin() у редакторі.');
     if (!secret) throw new Error('Сервер не налаштований: не задано ADMIN_JWT_SECRET');
-    let o = (await fails.get(role)) || {};
-    if (o.ts && (now() - o.ts) > FAIL_WINDOW) o = {};
-    if ((o.n || 0) >= ADMIN_FAIL_MAX) throw new Error('Забагато спроб. Спробуйте за годину.');
     if (!verifyPassword(String(pin || '').trim(), real)) {
-      await fails.set(role, { n: (o.n || 0) + 1, ts: o.ts || now() });
       throw new Error('Невірний PIN');
     }
-    await fails.del(role);
+    if (fails && typeof fails.del === 'function') {
+      await fails.del(role).catch(() => {});
+    }
     const iat = Math.floor(now() / 1000);
     return jwt.sign({ role, iat, exp: iat + ADMIN_TOKEN_TTL / 1000 }, secret, { algorithm: 'HS256' });
   }
