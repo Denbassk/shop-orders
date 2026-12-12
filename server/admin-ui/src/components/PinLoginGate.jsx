@@ -74,7 +74,7 @@ export default function PinLoginGate({
         setTimeout(() => {
           submittingRef.current = false;
           onComplete?.();
-        }, 900);
+        }, 1150);
       }, 300);
     } else {
       setPhase('error');
@@ -95,7 +95,6 @@ export default function PinLoginGate({
 
     const currentDigit = digits[idx];
 
-    // Вставка 4 цифр целиком из буфера
     if (clean.length >= PIN_LENGTH && !currentDigit) {
       const next = clean.slice(0, PIN_LENGTH).split('');
       setDigits(next);
@@ -104,7 +103,6 @@ export default function PinLoginGate({
       return;
     }
 
-    // Берём только новую введённую цифру, не затирая соседние ячейки
     const newChar =
       currentDigit && clean.length === 2 && clean.startsWith(currentDigit)
         ? clean[1]
@@ -201,11 +199,11 @@ export default function PinLoginGate({
               color: phase === 'success' ? 'var(--gd-ok)' : 'var(--gd-ink)',
             }}
           >
-            {phase === 'success' ? 'Доступ подтверждён' : 'Пульт управления'}
+            {phase === 'success' ? 'Привет, Денис!' : 'Пульт управления'}
           </h1>
           <p className="mt-1.5 text-xs text-gd-muted leading-relaxed">
             {phase === 'success'
-              ? 'PIN-код принят. Открываем сводку смены…'
+              ? 'Доступ подтверждён. Открываем сводку смены…'
               : 'Введите 4-значный PIN-код администратора для входа'}
           </p>
         </div>
@@ -239,6 +237,7 @@ export default function PinLoginGate({
               }
 
               const isFocused = phase === 'idle' && activeIndex === idx;
+              const isPrimaryMergedTile = idx === 0;
 
               const stateClass =
                 phase === 'success'
@@ -247,7 +246,9 @@ export default function PinLoginGate({
                   ? 'gd-pin-tile-err'
                   : phase === 'idle'
                   ? `gd-pin-tile-idle ${isFocused ? 'gd-pin-tile-focus' : ''}`
-                  : 'gd-pin-tile-orbit';
+                  : phase === 'orbit'
+                  ? 'gd-pin-tile-orbit'
+                  : '';
 
               return (
                 <div
@@ -255,7 +256,13 @@ export default function PinLoginGate({
                   style={{
                     transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
                   }}
-                  className="absolute transition-transform duration-300 ease-out"
+                  className={`absolute transition-all duration-300 ease-out ${
+                    isPrimaryMergedTile ? 'z-20' : 'z-10'
+                  } ${
+                    phase === 'success' && !isPrimaryMergedTile
+                      ? 'opacity-0 scale-75 pointer-events-none'
+                      : 'opacity-100'
+                  }`}
                 >
                   <div
                     onClick={() => {
@@ -284,13 +291,13 @@ export default function PinLoginGate({
                       className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
                     />
 
-                    {phase === 'success' && idx === 0 ? (
+                    {phase === 'success' ? (
                       <Check
                         className="w-7 h-7"
                         strokeWidth={2.7}
                         style={{ color: 'var(--gd-ok)' }}
                       />
-                    ) : phase === 'orbit' ? (
+                    ) : phase === 'orbit' || phase === 'collapse' ? (
                       <Lock
                         className="w-5 h-5"
                         style={{ color: 'var(--gd-accent)' }}
