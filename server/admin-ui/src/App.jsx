@@ -279,7 +279,7 @@ export default function App() {
                 {currentPageTitle}
               </h1>
               {todayData && (
-                <div className="text-[11px] font-medium text-[var(--gd-muted)] truncate">
+                <div className="text-[11px] font-medium text-[var(--gd-muted)] whitespace-nowrap shrink-0">
                   {todayData.today} ({todayData.dow}) · Киев {todayData.time}
                 </div>
               )}
@@ -295,7 +295,7 @@ export default function App() {
             }}
             className="hidden md:flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[var(--gd-line)] bg-[var(--gd-inner)] hover:bg-[var(--gd-raised)] transition-colors min-w-[260px] lg:min-w-[330px] text-left"
           >
-            <span className="text-xs font-semibold truncate flex-1">
+            <span className="text-xs font-semibold whitespace-nowrap shrink-0 flex-1">
               Быстрый переход по пульту…
             </span>
             <kbd className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--gd-raised)] text-[var(--gd-muted)]">

@@ -55,8 +55,8 @@ export default function Sidebar({
         >
           {!isCollapsed && (
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="gd-logo-oval-glass px-3.5 py-1.5 min-w-0"><img src={logoLight} alt="Фемели Маркет" className="h-8 w-auto object-contain block dark:hidden shrink-0" />
-              <img src={logoDark} alt="Фемели Маркет" className="h-8 w-auto object-contain hidden dark:block shrink-0" /><span className="gd-logo-glass-dome" aria-hidden="true" /></div><div className="min-w-0">
+              <div className="gd-logo-header-clean px-3.5 py-1.5 min-w-0"><img src={logoLight} alt="Фемели Маркет" className="h-8 w-auto object-contain block dark:hidden shrink-0" />
+              <img src={logoDark} alt="Фемели Маркет" className="h-8 w-auto object-contain hidden dark:block shrink-0" /></div><div className="min-w-0">
                 <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--gd-muted)] truncate">
                   Пульт
                 </div>
@@ -181,9 +181,7 @@ export default function Sidebar({
       {/* Desktop Floating Spatial Glass Rail */}
       <div className="hidden lg:block shrink-0 p-2.5 sm:p-4 lg:pr-0">
         <aside
-          className={`sticky top-4 h-[calc(100svh-2rem)] flex flex-col rounded-[32px] gd-rail-shell border transition-all duration-200 overflow-hidden ${
-            collapsed ? 'w-[68px]' : 'w-64'
-          }`}
+          className={"sticky top-4 h-[calc(100svh-2rem)] flex flex-col rounded-[32px] gd-rail-shell border overflow-hidden ${ collapsed ? 'w-[68px]' : 'w-64' } gd-rail-fast"}
         >
           {renderNavContent(false)}
         </aside>
