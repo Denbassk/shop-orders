@@ -60,7 +60,7 @@ export default function PinLoginGate({
     setErrorText('');
     setPhase('orbit');
 
-    const minOrbit = new Promise((r) => setTimeout(r, 1350));
+    const minOrbit = new Promise((r) => setTimeout(r, 2700));
     const authPromise = onSubmitPin
       ? onSubmitPin(pinCode)
       : Promise.resolve({ ok: true });
@@ -74,7 +74,7 @@ export default function PinLoginGate({
         setTimeout(() => {
           submittingRef.current = false;
           onComplete?.();
-        }, 1150);
+        }, 2000);
       }, 300);
     } else {
       setPhase('error');
