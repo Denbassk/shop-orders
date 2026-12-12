@@ -1,5 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { KeyRound, ShieldCheck, Check, ArrowRight, Loader2, Sun, Moon, Lock } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  KeyRound,
+  ShieldCheck,
+  Check,
+  ArrowRight,
+  Loader2,
+  Sun,
+  Moon,
+  Lock,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 
 const PIN_LENGTH = 4;
 
@@ -16,6 +27,76 @@ const ORBIT_OFFSETS = [
   { x: 0, y: 56 },
   { x: -56, y: 0 },
 ];
+
+// Синтезатор мягких стеклянных звуков на Web Audio API (без внешних аудиофайлов)
+let sharedAudioCtx = null;
+
+function getAudioContext() {
+  if (typeof window === 'undefined') return null;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!sharedAudioCtx) {
+    sharedAudioCtx = new Ctx();
+  }
+  if (sharedAudioCtx.state === 'suspended') {
+    sharedAudioCtx.resume().catch(() => {});
+  }
+  return sharedAudioCtx;
+}
+
+function playGlassTone(freq, { duration = 0.06, gain = 0.07, type = 'sine', delay = 0, endFreq = null } = {}) {
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const vol = ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq) {
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+    }
+
+    vol.gain.setValueAtTime(0.0001, now);
+    vol.gain.linearRampToValueAtTime(gain, now + 0.008);
+    vol.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(vol);
+    vol.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.015);
+  } catch {
+    // Игнорируем ограничения автовоспроизведения браузера
+  }
+}
+
+function playDigitSound(stepIndex = 0) {
+  const base = 520 + stepIndex * 60;
+  playGlassTone(base, { duration: 0.055, gain: 0.065, type: 'sine', endFreq: base * 1.08 });
+  playGlassTone(base * 2, { duration: 0.035, gain: 0.02, type: 'triangle' });
+}
+
+function playBackspaceSound() {
+  playGlassTone(390, { duration: 0.045, gain: 0.045, type: 'sine', endFreq: 290 });
+}
+
+function playSuccessSound() {
+  const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 - E5 - G5 - C6
+  notes.forEach((freq, i) => {
+    playGlassTone(freq, {
+      duration: i === notes.length - 1 ? 0.38 : 0.22,
+      gain: 0.075,
+      type: 'sine',
+      delay: i * 0.065,
+    });
+  });
+}
+
+function playErrorSound() {
+  playGlassTone(200, { duration: 0.13, gain: 0.075, type: 'triangle', delay: 0, endFreq: 165 });
+  playGlassTone(165, { duration: 0.18, gain: 0.08, type: 'triangle', delay: 0.12, endFreq: 130 });
+}
 
 function translateAuthError(rawError) {
   const msg = String(rawError || '').trim();
@@ -45,8 +126,31 @@ export default function PinLoginGate({
   // 'idle' | 'orbit' | 'collapse' | 'success' | 'error'
   const [phase, setPhase] = useState('idle');
   const [errorText, setErrorText] = useState('');
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    try {
+      return localStorage.getItem('pult_pin_sound') !== '0';
+    } catch {
+      return true;
+    }
+  });
+
   const inputRefs = useRef([]);
   const submittingRef = useRef(false);
+
+  const toggleSound = useCallback(() => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('pult_pin_sound', next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      if (next) {
+        playDigitSound(2);
+      }
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     if (phase === 'idle') {
@@ -70,6 +174,7 @@ export default function PinLoginGate({
     if (result && result.ok) {
       setPhase('collapse');
       setTimeout(() => {
+        if (soundEnabled) playSuccessSound();
         setPhase('success');
         setTimeout(() => {
           submittingRef.current = false;
@@ -77,6 +182,7 @@ export default function PinLoginGate({
         }, 2000);
       }, 300);
     } else {
+      if (soundEnabled) playErrorSound();
       setPhase('error');
       setErrorText(translateAuthError(result && result.error));
       setTimeout(() => {
@@ -97,6 +203,7 @@ export default function PinLoginGate({
 
     if (clean.length >= PIN_LENGTH && !currentDigit) {
       const next = clean.slice(0, PIN_LENGTH).split('');
+      if (soundEnabled) playDigitSound(PIN_LENGTH - 1);
       setDigits(next);
       setActiveIndex(PIN_LENGTH - 1);
       runVerification(next.join(''));
@@ -107,6 +214,8 @@ export default function PinLoginGate({
       currentDigit && clean.length === 2 && clean.startsWith(currentDigit)
         ? clean[1]
         : clean.slice(-1);
+
+    if (soundEnabled) playDigitSound(idx);
 
     const next = [...digits];
     next[idx] = newChar;
@@ -125,9 +234,11 @@ export default function PinLoginGate({
       e.preventDefault();
       const next = [...digits];
       if (next[idx]) {
+        if (soundEnabled) playBackspaceSound();
         next[idx] = '';
         setDigits(next);
       } else if (idx > 0) {
+        if (soundEnabled) playBackspaceSound();
         next[idx - 1] = '';
         setDigits(next);
         setActiveIndex(idx - 1);
@@ -363,9 +474,9 @@ export default function PinLoginGate({
           )}
         </button>
 
-        {/* Переключатель темы K4 */}
-        {onToggleTheme && (
-          <div className="mt-5 flex justify-center">
+        {/* Нижняя панель: переключатель темы и кнопка отключения звука */}
+        <div className="mt-5 flex items-center justify-center gap-2 flex-wrap">
+          {onToggleTheme && (
             <button
               type="button"
               onClick={onToggleTheme}
@@ -378,8 +489,22 @@ export default function PinLoginGate({
               )}
               <span>{theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}</span>
             </button>
-          </div>
-        )}
+          )}
+
+          <button
+            type="button"
+            onClick={toggleSound}
+            title={soundEnabled ? 'Отключить звуки входа' : 'Включить звуки входа'}
+            className="gd-pin-pill px-3.5 py-1 rounded-full text-xs text-gd-muted hover:text-gd-ink inline-flex items-center gap-1.5"
+          >
+            {soundEnabled ? (
+              <Volume2 className="w-3.5 h-3.5" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5" />
+            )}
+            <span>{soundEnabled ? 'Звук' : 'Без звука'}</span>
+          </button>
+        </div>
       </div>
     </div>
   );

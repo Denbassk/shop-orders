@@ -11,6 +11,7 @@ import {
   Search,
   Bell,
   ChevronRight,
+  LogOut,
 } from 'lucide-react';
 import { adminPost, apiCall, apiLogout, setAuthHandler } from './api';
 import Sidebar, { NAV_ITEMS } from './components/Sidebar';
@@ -326,6 +327,17 @@ export default function App() {
               {noticeCount > 0 && (
                 <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[var(--gd-coral)]" />
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="btn-secondary px-3.5 py-2 text-xs text-gd-danger hover:border-[var(--gd-coral)]"
+              title="Выйти из пульта"
+              aria-label="Выйти из пульта"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Выйти</span>
             </button>
 
             <button
