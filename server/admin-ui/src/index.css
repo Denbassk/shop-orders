@@ -513,24 +513,22 @@ html.dark .gd-pin-pill:hover {
 .gd-pin-pulse { animation: gd-pin-pulse-ring 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 .gd-pin-shake { animation: gd-pin-shake 0.38s ease-in-out; }
 
-/* === Благородная плоская шапка логотипа без выпуклого пузыря === */
-.gd-logo-header-clean {
+/* === Чистый логотип в шапке без рамки и пузырей === */
+.gd-logo-clean {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 6px 12px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  transition: background-color 180ms ease, border-color 180ms ease;
+  justify-content: flex-start;
+  padding: 2px 4px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 180ms ease;
 }
-.gd-logo-header-clean:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.14);
+.gd-logo-clean:hover {
+  transform: scale(1.02);
 }
 
-/* === Мгновенное сворачивание рельса (120ms, без transition-all) === */
+/* === Мгновенное сворачивание рельса (120ms) === */
 .gd-rail-fast {
   transition-property: width, min-width, max-width !important;
   transition-duration: 120ms !important;
@@ -538,24 +536,37 @@ html.dark .gd-pin-pill:hover {
   will-change: width, min-width;
 }
 
-/* === Пружинная анимация для ВСЕХ пунктов меню рельса === */
-.gd-nav-spring-item {
-  position: relative;
+/* === Пружинное приподнимание для ВСЕХ пунктов меню и кнопок рельса === */
+aside button,
+aside a {
   transition:
-    transform 190ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    background-color 140ms ease,
-    box-shadow 160ms ease !important;
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 150ms ease,
+    box-shadow 180ms ease,
+    color 150ms ease !important;
   will-change: transform;
 }
-.gd-nav-spring-item:hover {
-  transform: translate3d(4px, -1.5px, 0) scale(1.02);
-  background-color: rgba(255, 255, 255, 0.08) !important;
+
+aside button:hover,
+aside a:hover {
+  transform: translate3d(4px, -2px, 0) scale(1.02) !important;
+  box-shadow: 0 6px 16px rgba(42, 33, 27, 0.11) !important;
 }
-.gd-nav-spring-item:active {
-  transform: translate3d(1px, 0, 0) scale(0.98);
+
+aside button:active,
+aside a:active {
+  transform: translate3d(1px, 0, 0) scale(0.98) !important;
   transition-duration: 70ms !important;
 }
-.gd-nav-spring-item[aria-current="page"]:hover,
-.gd-nav-spring-item[data-active="true"]:hover {
-  transform: translate3d(3px, -1px, 0) scale(1.015);
+
+html.dark aside button:hover,
+html.dark aside a:hover {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38) !important;
+}
+
+/* === Защита верхней панели от обрезки в "С. 1..." при масштабе 250-300% === */
+@media (max-width: 1024px) {
+  .gd-topbar-title-guard {
+    display: none !important;
+  }
 }

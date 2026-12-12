@@ -55,11 +55,9 @@ export default function Sidebar({
         >
           {!isCollapsed && (
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="gd-logo-header-clean px-3.5 py-1.5 min-w-0"><img src={logoLight} alt="Фемели Маркет" className="h-8 w-auto object-contain block dark:hidden shrink-0" />
+              <div className="gd-logo-clean px-3.5 py-1.5 min-w-0"><img src={logoLight} alt="Фемели Маркет" className="h-8 w-auto object-contain block dark:hidden shrink-0" />
               <img src={logoDark} alt="Фемели Маркет" className="h-8 w-auto object-contain hidden dark:block shrink-0" /></div><div className="min-w-0">
-                <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--gd-muted)] truncate">
-                  Пульт
-                </div>
+                
               </div>
             </div>
           )}
