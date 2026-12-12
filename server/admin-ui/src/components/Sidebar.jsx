@@ -12,8 +12,8 @@ import {
   Megaphone,
   Activity,
   ScrollText,
-  PanelLeftClose,
-  PanelLeftOpen,
+  ChevronsLeft,
+  ChevronsRight,
   X,
   LogOut,
 } from 'lucide-react';
@@ -55,9 +55,8 @@ export default function Sidebar({
         >
           {!isCollapsed && (
             <div className="flex items-center gap-2.5 min-w-0">
-              <img src={logoLight} alt="Фемели Маркет" className="h-8 w-auto object-contain block dark:hidden shrink-0" />
-              <img src={logoDark} alt="Фемели Маркет" className="h-8 w-auto object-contain hidden dark:block shrink-0" />
-              <div className="min-w-0">
+              <div className="gd-logo-oval-glass px-3.5 py-1.5 min-w-0"><img src={logoLight} alt="Фемели Маркет" className="h-8 w-auto object-contain block dark:hidden shrink-0" />
+              <img src={logoDark} alt="Фемели Маркет" className="h-8 w-auto object-contain hidden dark:block shrink-0" /><span className="gd-logo-glass-dome" aria-hidden="true" /></div><div className="min-w-0">
                 <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--gd-muted)] truncate">
                   Пульт
                 </div>
@@ -69,7 +68,7 @@ export default function Sidebar({
             <button
               type="button"
               onClick={onCloseMobile}
-              className="w-9 h-9 rounded-full border border-[var(--gd-line)] bg-[var(--gd-inner)] hover:bg-[var(--gd-raised)] inline-grid place-items-center transition-colors"
+              className="w-9 h-9 gd-nav-spring-item rounded-full border border-[var(--gd-line)] bg-[var(--gd-inner)] hover:bg-[var(--gd-raised)] inline-grid place-items-center transition-colors"
               title="Закрыть меню"
               aria-label="Закрыть меню"
             >
@@ -79,14 +78,14 @@ export default function Sidebar({
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="w-9 h-9 rounded-full border border-[var(--gd-line)] bg-[var(--gd-inner)] hover:bg-[var(--gd-raised)] inline-grid place-items-center transition-colors"
+              className="w-9 h-9 gd-nav-spring-item rounded-full border border-[var(--gd-line)] bg-[var(--gd-inner)] hover:bg-[var(--gd-raised)] inline-grid place-items-center transition-colors"
               title={isCollapsed ? 'Развернуть панель' : 'Свернуть панель'}
               aria-label={isCollapsed ? 'Развернуть панель' : 'Свернуть панель'}
             >
               {isCollapsed ? (
-                <PanelLeftOpen className="w-4 h-4" />
+                <ChevronsRight className="w-4 h-4" />
               ) : (
-                <PanelLeftClose className="w-4 h-4" />
+                <ChevronsLeft className="w-4 h-4" />
               )}
             </button>
           )}
@@ -165,7 +164,7 @@ export default function Sidebar({
             onClick={onLogout}
             title={isCollapsed ? 'Выйти' : undefined}
             aria-label="Выйти"
-            className={`w-full flex items-center gap-3 rounded-full px-3.5 py-2.5 text-[12.5px] font-semibold text-[var(--gd-muted)] hover:text-[var(--gd-coral)] hover:bg-[var(--gd-inner)] transition-colors ${
+            className={`w-full flex items-center gap-3 gd-nav-spring-item rounded-full px-3.5 py-2.5 text-[12.5px] font-semibold text-[var(--gd-muted)] hover:text-[var(--gd-coral)] hover:bg-[var(--gd-inner)] transition-colors ${
               isCollapsed ? 'justify-center px-0' : ''
             }`}
           >
@@ -197,7 +196,7 @@ export default function Sidebar({
             className="fixed inset-0 bg-black/45 backdrop-blur-sm"
             onClick={onCloseMobile}
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] rounded-[30px] gd-rail-shell border overflow-hidden shadow-2xl">
+          <aside className="relative z-10 w-72 max-w-[85vw] rounded-[30px] gd-rail-shell border overflow-hidden shadow-2xl gd-rail-fast">
             {renderNavContent(true)}
           </aside>
         </div>

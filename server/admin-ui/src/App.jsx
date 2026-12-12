@@ -353,7 +353,7 @@ export default function App() {
         </header>
 
         {/* Main Spatial Glass Stage */}
-        <main className="flex-1 rounded-[28px] sm:rounded-[34px] gd-stage-frame p-4 sm:p-6 lg:p-7 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 rounded-[28px] sm:rounded-[34px] gd-stage-frame p-4 sm:p-6 lg:p-7 max-w-[1440px] w-full mx-auto gd-view-enter">
           {activeTab === 'today' && (
             <TodayView
               todayData={todayData}
