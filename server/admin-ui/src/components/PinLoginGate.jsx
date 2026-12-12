@@ -265,7 +265,7 @@ export default function PinLoginGate({
         {/* Логотип + верхняя стеклянная капсула Ключ -> Щит */}
         <div className="flex flex-col items-center text-center">
           {(logoLight || logoDark) && (
-            <div className="mb-3.5">
+            <div className="gd-logo-glass mb-4 inline-flex items-center justify-center px-4 py-2.5 rounded-[18px]">
               {logoLight && (
                 <img
                   src={logoLight}
