@@ -312,3 +312,203 @@ html.dark .btn-primary:hover {
   background: var(--gd-muted);
 }
 
+/* === Анимация и гласс-эффект PIN-входа (Solid K4 Background + Frosted Glass) === */
+.gd-pin-glass-card {
+  box-sizing: border-box;
+  background: linear-gradient(
+    142deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(245, 238, 230, 0.28) 46%,
+    rgba(255, 252, 248, 0.44) 100%
+  );
+  border: 1px solid #ffffff;
+  box-shadow:
+    12px 17px 51px rgba(42, 33, 27, 0.24),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
+    inset 0 -1px 1px rgba(60, 40, 28, 0.12);
+  backdrop-filter: blur(8px) saturate(1.25);
+  -webkit-backdrop-filter: blur(8px) saturate(1.25);
+  transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gd-pin-glass-card:hover {
+  border: 1px solid rgba(42, 33, 27, 0.52);
+  transform: translateY(-2px);
+}
+
+html.dark .gd-pin-glass-card {
+  background: linear-gradient(
+    142deg,
+    rgba(255, 245, 235, 0.14) 0%,
+    rgba(255, 245, 235, 0.04) 48%,
+    rgba(169, 187, 227, 0.11) 100%
+  );
+  border: 1px solid rgba(255, 245, 235, 0.38);
+  box-shadow:
+    12px 17px 51px rgba(0, 0, 0, 0.62),
+    inset 0 1.5px 1px rgba(255, 245, 235, 0.34),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px) saturate(1.25);
+  -webkit-backdrop-filter: blur(8px) saturate(1.25);
+}
+
+html.dark .gd-pin-glass-card:hover {
+  border: 1px solid rgba(255, 245, 235, 0.72);
+}
+
+.gd-pin-glass-badge {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.64), rgba(255, 255, 255, 0.26));
+  border: 1px solid #ffffff;
+  box-shadow:
+    8px 12px 28px rgba(42, 33, 27, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gd-pin-glass-badge:hover {
+  border: 1px solid var(--gd-ink);
+  transform: scale(1.06);
+}
+
+html.dark .gd-pin-glass-badge {
+  background: linear-gradient(155deg, rgba(255, 245, 235, 0.16), rgba(255, 245, 235, 0.05));
+  border: 1px solid rgba(255, 245, 235, 0.36);
+  box-shadow:
+    8px 12px 28px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(255, 245, 235, 0.28);
+}
+
+html.dark .gd-pin-glass-badge:hover {
+  border: 1px solid rgba(255, 245, 235, 0.8);
+}
+
+.gd-pin-glass-tile {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.68), rgba(242, 235, 227, 0.34));
+  border: 1px solid #ffffff;
+  box-shadow:
+    10px 14px 32px rgba(42, 33, 27, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark .gd-pin-glass-tile {
+  background: linear-gradient(160deg, rgba(255, 245, 235, 0.15), rgba(255, 245, 235, 0.05));
+  border: 1px solid rgba(255, 245, 235, 0.34);
+  box-shadow:
+    10px 14px 32px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(255, 245, 235, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.gd-pin-tile-idle:hover {
+  border: 1px solid var(--gd-ink);
+  transform: scale(1.06);
+}
+
+.gd-pin-tile-idle:active {
+  transform: scale(0.95) rotateZ(1.7deg);
+}
+
+.gd-pin-tile-focus {
+  border: 1.5px solid var(--gd-accent) !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  transform: scale(1.05);
+  box-shadow:
+    12px 17px 36px rgba(52, 70, 110, 0.24),
+    0 0 0 2px rgb(var(--gd-accent-rgb) / 22%) !important;
+}
+
+html.dark .gd-pin-tile-focus {
+  border: 1.5px solid var(--gd-accent) !important;
+  background: rgba(169, 187, 227, 0.18) !important;
+  box-shadow:
+    12px 17px 36px rgba(0, 0, 0, 0.52),
+    0 0 0 2px rgb(var(--gd-accent-rgb) / 26%) !important;
+}
+
+.gd-pin-tile-ok {
+  border: 1px solid var(--gd-ok) !important;
+  background: rgb(var(--gd-ok-rgb) / 26%) !important;
+  box-shadow: 0 0 28px rgb(var(--gd-ok-rgb) / 36%) !important;
+}
+
+.gd-pin-tile-err {
+  border: 1px solid var(--gd-danger) !important;
+  background: rgb(var(--gd-danger-rgb) / 22%) !important;
+  box-shadow: 0 0 22px rgb(var(--gd-danger-rgb) / 30%) !important;
+}
+
+.gd-pin-pill {
+  background: rgba(255, 255, 255, 0.48);
+  border: 1px solid #ffffff;
+  box-shadow:
+    4px 6px 16px rgba(42, 33, 27, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: all 0.35s ease;
+}
+
+.gd-pin-pill:hover {
+  border: 1px solid var(--gd-ink);
+  transform: scale(1.04);
+}
+
+.gd-pin-pill:active {
+  transform: scale(0.95) rotateZ(1.7deg);
+}
+
+html.dark .gd-pin-pill {
+  background: rgba(255, 245, 235, 0.08);
+  border: 1px solid rgba(255, 245, 235, 0.28);
+  box-shadow: 4px 6px 16px rgba(0, 0, 0, 0.34);
+}
+
+html.dark .gd-pin-pill:hover {
+  border: 1px solid rgba(255, 245, 235, 0.72);
+}
+
+.gd-pin-pill-active {
+  border-color: var(--gd-accent) !important;
+  color: var(--gd-accent) !important;
+  background: rgb(var(--gd-accent-rgb) / 18%) !important;
+}
+
+@keyframes gd-pin-orbit-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes gd-pin-tile-flip {
+  0%   { transform: rotate(0deg) rotateY(0deg) scale(0.92); }
+  25%  { transform: rotate(-90deg) rotateY(90deg) scale(0.88); }
+  50%  { transform: rotate(-180deg) rotateY(180deg) scale(0.92); }
+  75%  { transform: rotate(-270deg) rotateY(270deg) scale(0.88); }
+  100% { transform: rotate(-360deg) rotateY(360deg) scale(0.92); }
+}
+
+@keyframes gd-pin-pulse-ring {
+  0%   { transform: scale(0.85); opacity: 0.8; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+@keyframes gd-pin-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+.gd-pin-orbit { animation: gd-pin-orbit-spin 1.35s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+.gd-pin-tile-orbit {
+  transform-style: preserve-3d;
+  animation: gd-pin-tile-flip 1.35s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+.gd-pin-pulse { animation: gd-pin-pulse-ring 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.gd-pin-shake { animation: gd-pin-shake 0.38s ease-in-out; }

@@ -16,6 +16,7 @@ import { adminPost, apiCall, apiLogout, setAuthHandler } from './api';
 import Sidebar, { NAV_ITEMS } from './components/Sidebar';
 import logoDark from './assets/logo-dark.png';
 import logoLight from './assets/logo-light.png';
+import PinLoginGate from './components/PinLoginGate';
 import TodayView from './components/TodayView';
 import DirOrdersView from './components/DirOrdersView';
 import IncomingView from './components/IncomingView';
@@ -218,65 +219,29 @@ export default function App() {
       </div>
     );
   }
-
   // --- PIN Login Screen ---
   if (authState === 'login') {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="w-full max-w-sm rounded-3xl p-7 glass-panel space-y-6">
-          <div className="flex flex-col items-center text-center space-y-2">
-            <img src={logoLight} alt="Фемели Маркет" className="h-14 w-auto object-contain block dark:hidden" />
-            <img src={logoDark} alt="Фемели Маркет" className="h-14 w-auto object-contain hidden dark:block" />
-            <h1 className="text-lg font-extrabold text-gd-ink">
-              Пульт управления
-            </h1>
-            <p className="text-xs text-gd-muted">
-              Введите PIN-код администратора для входа
-            </p>
-          </div>
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div className="relative">
-              <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gd-muted" />
-              <input
-                type="password"
-                inputMode="numeric"
-                autoFocus
-                required
-                value={pin}
-                onChange={(e) => setPin(e.target.value)}
-                placeholder="••••••"
-                className="input-field pl-10 text-center tracking-[0.35em] text-lg font-bold"
-              />
-            </div>
-
-            {loginErr && (
-              <div className="text-xs font-semibold text-center text-gd-danger">
-                {loginErr}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loggingIn || !pin}
-              className="btn-primary w-full py-3"
-            >
-              {loggingIn ? 'Проверяю…' : 'Войти в пульт'}
-            </button>
-          </form>
-
-          <div className="flex justify-center">
-            <button
-              type="button"
-              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-              className="text-xs text-gd-muted hover:text-gd-ink inline-flex items-center gap-1.5"
-            >
-              {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-              <span>{theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}</span>
-            </button>
-          </div>
-        </div>
-      </div>
+      <PinLoginGate
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        logoLight={logoLight}
+        logoDark={logoDark}
+        onSubmitPin={async (enteredPin) => {
+          try {
+            const r = await adminPost('login', { pin: enteredPin });
+            if (!r || !r.ok) {
+              return { ok: false, error: (r && r.error) || 'Неверный PIN' };
+            }
+            setPin('');
+            await loadDashboard();
+            return { ok: true };
+          } catch (err) {
+            return { ok: false, error: err?.message || 'Ошибка входа' };
+          }
+        }}
+        onComplete={() => setAuthState('authed')}
+      />
     );
   }
 
