@@ -151,12 +151,17 @@ export default function TodayView({
                           Открыт всем до конца дня
                         </span>
                       )}
-                      {d.enabled && !d.openedAll && d.closed && (
+                      {d.enabled && !d.openedAll && d.noDayToday && (
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-gd-inner text-gd-muted border border-[var(--gd-line)]">
+                          Сегодня нет приёма
+                        </span>
+                      )}
+                      {d.enabled && !d.noDayToday && !d.openedAll && d.closed && (
                         <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-gd-danger/15 text-gd-danger border border-gd-danger/30">
                           Приём закрыт
                         </span>
                       )}
-                      {d.enabled && !d.openedAll && !d.closed && (
+                      {d.enabled && !d.noDayToday && !d.openedAll && !d.closed && (
                         <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-gd-accent/12 text-gd-accent border border-gd-accent/30">
                           Приём открыт
                         </span>

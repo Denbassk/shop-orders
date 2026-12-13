@@ -391,6 +391,8 @@ const durText = (m) => (m >= 60 ? Math.floor(m / 60) + ' год' + (m % 60 ? ' '
 function stOf(i) {
   if (!i) return { cls: 'off', t: 'немає даних' };
   if (i.openAll) return { cls: 'ok', t: 'Відкрито всім до кінця дня' };
+  const b = S.boards && S.boards[i.dir];
+  if (b && !b.error && !((b.done || []).length + (b.wait || []).length) && (b.off || []).length) return { cls: 'off', t: 'Сьогодні не день замовлень' };
   if (!i.deadline) return { cls: 'teal', t: 'Без дедлайну' };
   if (i.closed) return { cls: 'bad', t: 'Прийом закрито о ' + i.deadline };
   const m = minsTo(i.deadline);
