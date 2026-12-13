@@ -101,6 +101,9 @@ function playErrorSound() {
 function translateAuthError(rawError) {
   const msg = String(rawError || '').trim();
   if (!msg) return 'Неверный PIN-код';
+  if (/забагато спроб|слишком много попыток/i.test(msg)) {
+    return 'Слишком много попыток. Попробуйте через 15 минут.';
+  }
   if (/невірний pin|неверный pin/i.test(msg)) {
     return 'Неверный PIN-код';
   }

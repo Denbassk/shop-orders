@@ -564,9 +564,3 @@ html.dark aside a:hover {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38) !important;
 }
 
-/* === Защита верхней панели от обрезки в "С. 1..." при масштабе 250-300% === */
-@media (max-width: 1024px) {
-  .gd-topbar-title-guard {
-    display: none !important;
-  }
-}

@@ -179,7 +179,7 @@ export default function Sidebar({
       {/* Desktop Floating Spatial Glass Rail */}
       <div className="hidden lg:block shrink-0 p-2.5 sm:p-4 lg:pr-0">
         <aside
-          className={"sticky top-4 h-[calc(100svh-2rem)] flex flex-col rounded-[32px] gd-rail-shell border overflow-hidden ${ collapsed ? 'w-[68px]' : 'w-64' } gd-rail-fast"}
+          className={`sticky top-4 h-[calc(100svh-2rem)] flex flex-col rounded-[32px] gd-rail-shell border overflow-hidden ${collapsed ? 'w-[68px]' : 'w-64'} gd-rail-fast`}
         >
           {renderNavContent(false)}
         </aside>

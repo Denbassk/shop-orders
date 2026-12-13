@@ -1,10 +1,12 @@
 // Вхід у пульт і на сторінку закупниці. Перенос adminLogin_/adminCheck_ (app/Admin.gs):
+// Ліміт: 10 невдалих спроб -> пауза 15 хв від першої (admin_fail: { n, ts }; 13.12: 4-значний PIN без ліміту = перебір).
 // PIN у ScriptProperties -> хеш у секреті (ADMIN_PASSWORD_HASH, BUYER_<DIR>_HASH); токен adm_<uuid> -> підписаний JWT (12 год).
 const crypto = require('node:crypto');
 const jwt = require('jsonwebtoken');
 
 const ADMIN_TOKEN_TTL = 12 * 60 * 60 * 1000;      // 12 годин
-const ADMIN_FAIL_MAX = Infinity;
+const ADMIN_FAIL_MAX = 10;                        // невдалих спроб за вікно
+const FAIL_WINDOW = 15 * 60 * 1000;               // 15 хвилин
 
 function hashPassword(pw, salt = crypto.randomBytes(16).toString('hex')) {
   return 'scrypt$' + salt + '$' + crypto.scryptSync(String(pw), salt, 32).toString('hex');
@@ -30,12 +32,14 @@ function createAuth({ secret, hashes = {}, fails = memoryFails(), now = Date.now
     const real = hashes[role];
     if (!real) throw new Error('PIN ще не задано. Запустіть i01_setAdminPin() у редакторі.');
     if (!secret) throw new Error('Сервер не налаштований: не задано ADMIN_JWT_SECRET');
+    let o = (await fails.get(role)) || {};
+    if (o.ts && (now() - o.ts) > FAIL_WINDOW) o = {};
+    if ((o.n || 0) >= ADMIN_FAIL_MAX) throw new Error('Забагато спроб. Спробуйте за 15 хвилин.');
     if (!verifyPassword(String(pin || '').trim(), real)) {
+      await fails.set(role, { n: (o.n || 0) + 1, ts: o.ts || now() });
       throw new Error('Невірний PIN');
     }
-    if (fails && typeof fails.del === 'function') {
-      await fails.del(role).catch(() => {});
-    }
+    await fails.del(role);
     const iat = Math.floor(now() / 1000);
     return jwt.sign({ role, iat, exp: iat + ADMIN_TOKEN_TTL / 1000 }, secret, { algorithm: 'HS256' });
   }
@@ -51,4 +55,4 @@ function createAuth({ secret, hashes = {}, fails = memoryFails(), now = Date.now
   return { login, check };
 }
 
-module.exports = { createAuth, hashPassword, verifyPassword, hashEnvName, memoryFails, ADMIN_TOKEN_TTL, ADMIN_FAIL_MAX };
+module.exports = { createAuth, hashPassword, verifyPassword, hashEnvName, memoryFails, ADMIN_TOKEN_TTL, ADMIN_FAIL_MAX, FAIL_WINDOW };
