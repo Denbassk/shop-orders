@@ -30,6 +30,12 @@ import NoticesView from './components/NoticesView';
 import { HealthView, LogView } from './components/HealthLogView';
 import { ConfirmHost } from './components/Confirm';
 
+const DOW_SHORT = { понедельник: 'пн', вторник: 'вт', среда: 'ср', четверг: 'чт', пятница: 'пт', суббота: 'сб', воскресенье: 'вс' };
+function shortDow(d) {
+  const k = String(d || '').trim().toLowerCase();
+  return DOW_SHORT[k] || k.slice(0, 2);
+}
+
 export default function App() {
   // Auth state: 'checking' | 'login' | 'authed'
   const [authState, setAuthState] = useState('checking');
@@ -280,7 +286,8 @@ export default function App() {
               </h1>
               {todayData && (
                 <div className="text-[11px] font-medium text-[var(--gd-muted)] truncate">
-                  {todayData.today} ({todayData.dow}) · Киев {todayData.time}
+                  <span className="hidden sm:inline">{todayData.today} ({todayData.dow}) · Киев {todayData.time}</span>
+                  <span className="sm:hidden">{String(todayData.today || '').slice(0, 5)} {shortDow(todayData.dow)} · {todayData.time}</span>
                 </div>
               )}
             </div>
