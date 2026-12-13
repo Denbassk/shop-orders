@@ -263,7 +263,7 @@ export default function App() {
       <div className="flex-1 flex flex-col min-w-0 p-2.5 sm:p-4 lg:p-5 gap-3.5">
         {/* Top Spatial Pill Bar */}
         <header className="sticky top-2.5 z-30 rounded-full px-3.5 sm:px-5 py-2 gd-rail-shell border flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0 gd-topbar-title-guard">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -274,12 +274,12 @@ export default function App() {
               <Menu className="w-5 h-5" />
             </button>
 
-            <div className="min-w-0 gd-topbar-title-guard">
+            <div className="min-w-0 flex-1">
               <h1 className="text-base sm:text-lg font-extrabold tracking-tight truncate">
                 {currentPageTitle}
               </h1>
               {todayData && (
-                <div className="text-[11px] font-medium text-[var(--gd-muted)] whitespace-nowrap shrink-0">
+                <div className="text-[11px] font-medium text-[var(--gd-muted)] truncate">
                   {todayData.today} ({todayData.dow}) · Киев {todayData.time}
                 </div>
               )}

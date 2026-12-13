@@ -13,8 +13,8 @@ import {
   Activity,
   ScrollText,
   ChevronsLeft,
+  PanelLeftClose,
   ChevronsRight,
-  X,
   LogOut,
 } from 'lucide-react';
 
@@ -67,10 +67,10 @@ export default function Sidebar({
               type="button"
               onClick={onCloseMobile}
               className="w-9 h-9 gd-nav-spring-item rounded-full border border-[var(--gd-line)] bg-[var(--gd-inner)] hover:bg-[var(--gd-raised)] inline-grid place-items-center transition-colors"
-              title="Закрыть меню"
-              aria-label="Закрыть меню"
+              title="Свернуть меню"
+              aria-label="Свернуть меню"
             >
-              <X className="w-4 h-4" />
+              <PanelLeftClose className="w-4 h-4" />
             </button>
           ) : (
             <button
