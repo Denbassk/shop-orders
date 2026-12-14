@@ -9,6 +9,7 @@
 //   orderResult(orderId) -> збережена відповідь | null | hasOrderToday(dir, storeId, day) -> bool
 //   submitOrderTx(p) -> jsonb | requestLate(dir, storeId, day, at)
 const R = require('../rules');
+const { assertNotBridged } = require('./read');
 const { randomUUID } = require('node:crypto');
 const { queueExport: defaultQueueExport } = require('../export/queue');
 const { sendAndMark } = require('../lateMail');
@@ -52,6 +53,7 @@ async function apiSubmitOrder(payload, env) {
 
   const pairCtx = { ...ctx, lateRows: await env.data.lateRows(dirKey, store.id) };
   if (!R.dayAllowed(dirKey, store, pairCtx)) throw new Error(R.dayOffText(dirKey, store, pairCtx));
+  await assertNotBridged(env, settings, dirKey, store.id);
 
   // Дозвіл закупниці діє лише після дедлайну і лише на заміну замовлення (або на перше замовлення, якщо його ще нема).
   const approvedNow = !!cfg.lateRequest && R.lateStatus(dirKey, store.id, pairCtx) === 'approved';

@@ -362,7 +362,17 @@ function productAllowed(p, storeId) {
   return mode === 'only' ? listed : mode === 'except' ? !listed : true;
 }
 
+// Перехідний день (settings.order_bridge = { dir: { day, prev, text } }): у день `day` точка, що вже має активне
+// замовлення за `prev` (на ту саму доставку), не замовляє вдруге. 14.12.2026: Рома 15.12 -> 17.12 і 16.12 -> 17.12.
+function bridgeOf(settings, dirKey, day) {
+  const b = settings && settings.order_bridge && settings.order_bridge[dirKey];
+  if (!b || b.day !== day || !isDay(b.prev)) return null;
+  const prev = b.prev.slice(8, 10) + '.' + b.prev.slice(5, 7);
+  return { prev: b.prev, text: String(b.text || ('Ви вже замовили ' + prev + ' на цю доставку. Повторно сьогодні не потрібно.')) };
+}
+
 module.exports = {
+  bridgeOf,
   productAllowed,
   LATE_OVERRIDES_DAY, LATE_TTL_MIN, LATE_Q_TTL_MIN, DAY_KEYS, DAY_FULL,
   kyivNow, dirCfg, disabledDirections, dirEnabled,

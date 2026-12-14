@@ -24,6 +24,14 @@ async function load(env) {
   return { stores, settings, directions, ordered, ctx };
 }
 
+// перехідний день: є замовлення за попередній день на ту саму доставку і ще нема сьогоднішнього -> відмова
+async function assertNotBridged(env, settings, dirKey, storeId) {
+  const day = R.kyivNow(env.at).day, b = R.bridgeOf(settings, dirKey, day);
+  if (!b) return;
+  if (await env.data.hasOrderToday(dirKey, storeId, day)) return;
+  if (await env.data.hasOrderToday(dirKey, storeId, b.prev)) throw new Error(b.text);
+}
+
 const isOrdered = (ordered, dir, storeId) => !!(ordered[dir] && ordered[dir].has(storeId));
 
 async function apiBootstrap(env) {
@@ -45,6 +53,13 @@ async function apiBootstrap(env) {
     if (dl) dirs[k].delivery = dl.short;                          // «вт 24.11» - лише коли пульт задав строк доставки (lead_override)
   });
 
+  // перехідний день: хто вже замовив учора на ту саму доставку - сьогодні «не ваш день» з поясненням
+  const today = R.kyivNow(env.at).day, bridged = {};
+  for (const k of Object.keys(directions)) {
+    const b = !off[k] && R.bridgeOf(settings, k, today);
+    if (b) bridged[k] = { text: b.text, ids: ((await env.data.orderedToday(b.prev))[k]) || new Set() };
+  }
+
   const list = stores.map((s) => {
     const dirKeys = s.directions.filter((k) => !off[k]);
     const ord = {}, dayOk = {}, dayOff = {};
@@ -52,6 +67,7 @@ async function apiBootstrap(env) {
       ord[k] = isOrdered(ordered, k, s.id);
       dayOk[k] = R.dayAllowed(k, s, ctx);
       if (!dayOk[k]) dayOff[k] = R.dayOffText(k, s, ctx);
+      else if (bridged[k] && bridged[k].ids.has(s.id) && !ord[k]) { dayOk[k] = false; dayOff[k] = bridged[k].text; }
     });
     return {
       id: s.id, label: s.label, code: s.code,
@@ -144,6 +160,7 @@ async function apiProducts(payload, env) {
 
   const pairCtx = { ...ctx, lateRows: await env.data.lateRows(dirKey, store.id) };
   if (!R.dayAllowed(dirKey, store, pairCtx)) throw new Error(R.dayOffText(dirKey, store, pairCtx));
+  await assertNotBridged(env, settings, dirKey, store.id);
 
   let rows = (await env.data.products(dirKey)).filter((p) => p.status === 'active' && R.productAllowed(p, store.id));
   if (dirKey === 'veg') rows = await env.veg.resolve(rows);
@@ -220,4 +237,5 @@ async function apiCurrentOrder(payload, env) {
   };
 }
 
-module.exports = { apiBootstrap, apiRefresh, apiProducts, apiCurrentOrder };
+module.exports = {
+  assertNotBridged, apiBootstrap, apiRefresh, apiProducts, apiCurrentOrder };
