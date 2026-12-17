@@ -80,7 +80,7 @@ test('normalizeRawRows: сьогодні, з назвою (D) і кількіс�
   assert.deepEqual(V.normalizeRawRows(raw, TODAY), [[TODAY, '09:00:00', 'А', 'Морква', 18, 3.5, 63]]);
 });
 
-test('постачальник (26.10.2026): «Сума, грн» перед «Кількість, кг»; кількість без формату 0.### («3,» не показується); значення ті самі, що в старому вигляді', () => {
+test('постачальник (17.12.2026): № | Назва | «Кількість, кг» | «Ціна/кг» | «Сума, грн»; кількість без формату 0.### («3,» не показується); значення ті самі, що в старому вигляді', () => {
   const rows = () => V.normalizeRawRows(ROWS.map((r) => r.slice()), TODAY);
   const neu = V.buildVegReports(rows(), { stores: STORES, now: NOW });
   const old = V.buildVegReports(rows(), { stores: STORES, now: NOW, legacy: true });
@@ -89,13 +89,13 @@ test('постачальник (26.10.2026): «Сума, грн» перед «�
     assert.equal(a.data.length, b.data.length);
     a.data.forEach((row, i) => {
       const o = b.data[i];
-      if (['№', 'Назва овочу'].includes(String(o[1])) || o[0] === '№') { assert.deepEqual(row.slice(3), ['Сума, грн', 'Кількість, кг']); return; }
-      assert.deepEqual([row[0], row[1], row[2], row[3], row[4]], [o[0], o[1], o[2], o[4], o[3]], name + ' рядок ' + (i + 1));
+      if (['№', 'Назва овочу'].includes(String(o[1])) || o[0] === '№') { assert.deepEqual(row.slice(2), ['Кількість, кг', 'Ціна/кг', 'Сума, грн']); return; }
+      assert.deepEqual([row[0], row[1], row[2], row[3], row[4]], [o[0], o[1], o[3], o[2], o[4]], name + ' рядок ' + (i + 1));
     });
     const w = writerFor({ properties: { sheetId: 7, gridProperties: { rowCount: 1000, columnCount: 26 } } }, a.data, a.width);
     a.apply(w);
     const nf = w.requests().filter((q) => q.repeatCell && q.repeatCell.cell.userEnteredFormat.numberFormat)
       .map((q) => [q.repeatCell.range.startColumnIndex, q.repeatCell.cell.userEnteredFormat.numberFormat.pattern]);
-    assert.ok(nf.length && nf.every(([c, p]) => p === '#,##0.00' && (c === 2 || c === 3)), name + ': формати ' + JSON.stringify(nf));
+    assert.ok(nf.length && nf.every(([c, p]) => p === '#,##0.00' && (c === 3 || c === 4)), name + ': формати ' + JSON.stringify(nf));
   }
 });

@@ -76,7 +76,7 @@ async function apiBootstrap(env) {
       // списання випічки: за колонкою bakery Довідника, навіть якщо замовлення вимкнено
       wo: s.directions.indexOf('bakery') >= 0,
     };
-  });
+  }).sort((a, b) => cmp(a.label, b.label));                        // за алфавітом (uk), як в пульті: нова точка не йде в кінець за stores.sort
 
   return {
     stores: list, directions: dirs, version: settings.app_version,

@@ -69,6 +69,15 @@ test('bootstrap: повна відповідь = фікстура з бойов�
   for (const k of ['version', 'today', 'testMode', 'woDeadline']) assert.deepEqual(got[k], want[k], k);
 });
 
+test('bootstrap: точки за алфавітом (uk), навіть якщо в базі нова точка має найбільший sort (Ужвий)', async () => {
+  const base = storesFromFixture();
+  const added = { ...base[0], id: 'uzhvyi', label: 'Ужвий', code: 'UZ' };
+  const got = await apiBootstrap(env({ data: { stores: async () => base.concat([added]) } }));
+  const labels = got.stores.map((s) => s.label);
+  assert.deepEqual(labels, labels.slice().sort((a, b) => a.localeCompare(b, 'uk')));
+  assert.notEqual(labels[labels.length - 1], 'Ужвий');
+});
+
 test('bootstrap: типи полів точки і напрямку як у фікстурі', async () => {
   const got = await apiBootstrap(env());
   const type = (v) => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v);

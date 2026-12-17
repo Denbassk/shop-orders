@@ -1,6 +1,6 @@
 // Звіти овочів: «Замовлення Овочі» і «Зведена Овочі». Перенос app/VegReport.gs (buildVegOrdersSheet_, buildVegSummarySheet_,
 // vegTodayRows_, vegStoresToday_) і позначки ЮА з app/Registry.gs (isUaStore_, uaAddrKeys_, UA_MARK).
-// Тексти, порядок і формати - дослівно, крім виправлень на прохання постачальника (26.10.2026): колонки «Сума, грн» і «Кількість, кг» поміняно місцями,
+// Тексти, порядок і формати - дослівно, крім виправлень на прохання постачальника (26.10.2026): колонки «Сума, грн» і «Кількість, кг» поміняно місцями, а 17.12.2026 порядок став «Кількість, кг» - «Ціна/кг» - «Сума, грн»,
 // формат кількості без «0.###» (давав «3,» замість «3»). Старий вигляд лишився як opts.legacy - лише для звірки з app/VegReport.gs у тестах. Рядки - з бази (reports/rows.js), список ТТ і дні - зі stores (rowToStore).
 const R = require('../rules');
 
@@ -14,12 +14,16 @@ const cellStr = (v) => String(v == null ? '' : v).trim();
 const vegNum = (v) => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? 0 : n; };
 const vegRound = (x) => Math.round(x * 100) / 100;
 
-// Колонки D/E: постачальник - «Сума, грн» (D), «Кількість, кг» (E); legacy (Apps Script) - навпаки
+// Колонки: постачальник (17.12.2026) - № | Назва овочу | Кількість, кг (C) | Ціна/кг (D) | Сума, грн (E);
+// 26.10.2026 було № | Назва | Ціна/кг | Сума, грн | Кількість, кг; legacy (Apps Script) - № | Назва | Ціна/кг | Кількість, кг | Сума, грн
 const layout = (legacy) => ({
-  qtyCol: legacy ? 'D' : 'E', sumCol: legacy ? 'E' : 'D',
-  pair: (qty, sum) => (legacy ? [qty, sum] : [sum, qty]),
-  head: legacy ? ['№', 'Назва овочу', 'Ціна/кг', 'Кількість, кг', 'Сума, грн'] : ['№', 'Назва овочу', 'Ціна/кг', 'Сума, грн', 'Кількість, кг'],
+  priceCol: legacy ? 'C' : 'D', qtyCol: legacy ? 'D' : 'C', sumCol: 'E',
+  // рядок позиції і рядок підсумку (label у A, решта порожні)
+  item: (num, name, price, qty, sum) => (legacy ? [num, name, price, qty, sum] : [num, name, qty, price, sum]),
+  total: (label, qty, sum) => (legacy ? [label, '', '', qty, sum] : [label, '', qty, '', sum]),
+  head: legacy ? ['№', 'Назва овочу', 'Ціна/кг', 'Кількість, кг', 'Сума, грн'] : ['№', 'Назва овочу', 'Кількість, кг', 'Ціна/кг', 'Сума, грн'],
   qtyFmt: legacy ? { halign: 'center', num: '0.###' } : { halign: 'center' },
+  priceFmt: { halign: 'center', num: '#,##0.00' },
   sumFmt: { halign: 'right', num: '#,##0.00' },
   // порожній день: підказка, де лежать замовлення попередніх днів (датовані листи, reports/rebuild.js). Apps Script такого не мав.
   datedHint: legacy ? null : (name) => 'Замовлення попередніх днів - на листах «' + name + ' ДД.ММ.РРРР» (дата замовлення)',
@@ -92,17 +96,17 @@ function ordersPlan(rows, c, L) {
     byStore[store].sort((a, b) => uk(a.name, b.name)).forEach((it) => {
       sQty = vegRound(sQty + it.qty);
       sSum = vegRound(sSum + it.sum);
-      push([num++, it.name, it.price, ...L.pair(it.qty, it.sum)], 'row');
+      push(L.item(num++, it.name, it.price, it.qty, it.sum), 'row');
     });
 
-    push(['РАЗОМ по ТТ:', '', '', ...L.pair(sQty, sSum)], 'total');
+    push(L.total('РАЗОМ по ТТ:', sQty, sSum), 'total');
     push(['', '', '', '', ''], null);
     grandQty = vegRound(grandQty + sQty);
     grandSum = vegRound(grandSum + sSum);
   });
 
   if (Object.keys(byStore).length) {
-    push(['ЗАГАЛЬНИЙ ПІДСУМОК', '', '', ...L.pair(grandQty, grandSum)], 'grand');
+    push(L.total('ЗАГАЛЬНИЙ ПІДСУМОК', grandQty, grandSum), 'grand');
     push(['', '', '', '', ''], null);
   } else {
     push(['Замовлень на сьогодні ще немає', '', '', '', ''], 'missHead');
@@ -129,7 +133,7 @@ function ordersPlan(rows, c, L) {
       const even = g.row.filter((_, i) => i % 2 === 1);
       if (even.length) w.fmt(even, 'A', 'E', { bg: '#F8F9FA' });
       w.fmt(g.row, 'A', 'A', { halign: 'center' });
-      w.fmt(g.row, 'C', 'C', { halign: 'center', num: '#,##0.00' });
+      w.fmt(g.row, L.priceCol, L.priceCol, L.priceFmt);
       w.fmt(g.row, L.qtyCol, L.qtyCol, L.qtyFmt);
       w.fmt(g.row, L.sumCol, L.sumCol, L.sumFmt);
     }
@@ -189,10 +193,10 @@ function summaryPlan(rows, c, L) {
     let num = 1;
     Object.keys(sum).sort(uk).forEach((name) => {
       const it = sum[name];
-      push([num++, name, it.price, ...L.pair(it.qty, it.sum)], 'row');
+      push(L.item(num++, name, it.price, it.qty, it.sum), 'row');
     });
     push(['', '', '', '', ''], null);
-    push(['ЗАГАЛОМ', '', '', ...L.pair(grandQty, grandSum)], 'total');
+    push(L.total('ЗАГАЛОМ', grandQty, grandSum), 'total');
   }
 
   const apply = (w) => {
@@ -207,7 +211,7 @@ function summaryPlan(rows, c, L) {
       const even = g.row.filter((_, i) => i % 2 === 1);
       if (even.length) w.fmt(even, 'A', 'E', { bg: '#F8F9FA' });
       w.fmt(g.row, 'A', 'A', { halign: 'center' });
-      w.fmt(g.row, 'C', 'C', { halign: 'center', num: '#,##0.00' });
+      w.fmt(g.row, L.priceCol, L.priceCol, L.priceFmt);
       w.fmt(g.row, L.qtyCol, L.qtyCol, L.qtyFmt);
       w.fmt(g.row, L.sumCol, L.sumCol, L.sumFmt);
     }
