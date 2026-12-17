@@ -442,7 +442,7 @@ export default function StoresView({ toast }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-bold mb-1">Маршрут</label>
                   <input
@@ -450,6 +450,16 @@ export default function StoresView({ toast }) {
                     disabled={!cardModal.edit?.editable}
                     value={editFields.route || ''}
                     onChange={(e) => setEditFields({ ...editFields, route: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Маршрут НБХЗ</label>
+                  <input
+                    type="text"
+                    disabled={!cardModal.edit?.editable}
+                    value={editFields.routeNbhz || ''}
+                    onChange={(e) => setEditFields({ ...editFields, routeNbhz: e.target.value })}
                     className="input-field"
                   />
                 </div>
@@ -657,13 +667,22 @@ export default function StoresView({ toast }) {
               />
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-bold mb-1">Маршрут</label>
               <input
                 type="text"
                 value={addForm.route}
                 onChange={(e) => setAddForm({ ...addForm, route: e.target.value })}
+                className="input-field"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold mb-1">Маршрут НБХЗ</label>
+              <input
+                type="text"
+                value={addForm.routeNbhz}
+                onChange={(e) => setAddForm({ ...addForm, routeNbhz: e.target.value })}
                 className="input-field"
               />
             </div>
